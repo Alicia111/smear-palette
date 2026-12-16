@@ -20,7 +20,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # This repo uses SHA-256 object format, which actions/checkout can't fetch
+      # (it inits a SHA-1 repo first). A plain clone auto-detects the format.
+      - name: Checkout (SHA-256 compatible)
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" .
       - uses: actions/setup-node@v4
         with:
           node-version: 22
