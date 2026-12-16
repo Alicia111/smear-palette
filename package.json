@@ -1,0 +1,18 @@
+{
+  "name": "smear-palette",
+  "version": "0.1.0",
+  "description": "擬真塗抹調色盤：像真的顏料一樣混色，吸取 HEX / RGB / HSL 色號",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  },
+  "private": true,
+  "type": "module"
+}
