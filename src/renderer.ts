@@ -96,7 +96,7 @@ void main() {
   // The slope is measured over ±3 px so pixel-level noise doesn't turn into glitter.
   float sx = (H(p + ivec2(3, 0)) + H(p + ivec2(2, 0))) - (H(p + ivec2(-3, 0)) + H(p + ivec2(-2, 0)));
   float sy = (H(p + ivec2(0, 3)) + H(p + ivec2(0, 2))) - (H(p + ivec2(0, -3)) + H(p + ivec2(0, -2)));
-  vec3 ns = normalize(vec3(-sx * uRelief * 1.6, -sy * uRelief * 1.6, 1.0));
+  vec3 ns = normalize(vec3(-sx * uRelief * 2.7, -sy * uRelief * 2.7, 1.0));
   float spec = pow(max(dot(ns, normalize(L + V)), 0.0), mix(8.0, 22.0, wet))
              * mix(0.02, 0.3, wet * wet);
   float ao = 1.0 - clamp(((t + b + l + r) * 0.25 - c) * 0.4, 0.0, 0.08); // darken valleys
@@ -140,7 +140,7 @@ class WebGLRenderer implements Renderer {
     };
     this.uNow = gl.getUniformLocation(this.prog, 'uNow');
     this.uDry = gl.getUniformLocation(this.prog, 'uDry');
-    gl.uniform1f(gl.getUniformLocation(this.prog, 'uRelief'), 0.3);
+    gl.uniform1f(gl.getUniformLocation(this.prog, 'uRelief'), 0.18);
     gl.viewport(0, 0, s.w, s.h);
     s.takeDirty(); // initial upload covered everything
     this.draw();
@@ -234,7 +234,7 @@ class Canvas2DRenderer implements Renderer {
         const c = ht[i];
         const xl = x > 0 ? ht[i - 1] : c, yu = y > 0 ? ht[i - w] : c;
         const xr = x < w - 1 ? ht[i + 1] : c, yd = y < h - 1 ? ht[i + w] : c;
-        const shade = 1 + ((xl - xr) + (yu - yd)) * 0.35;
+        const shade = 1 + ((xl - xr) + (yu - yd)) * 0.21;
 
         data[p] = bg + (linToSrgb8(col[i * 3]) * shade - bg) * cov;
         data[p + 1] = bg + (linToSrgb8(col[i * 3 + 1]) * shade - bg) * cov;
