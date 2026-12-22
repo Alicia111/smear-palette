@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="擬真塗抹調色盤：像真的顏料一樣抹開混色，吸取色號 HEX / RGB / HSL。" />
     <title>抹色盤 Smear Palette</title>
-    <meta name="claude:search" content="A realistic digital paint palette where you smear virtual acrylic paints with a brush or palette knife and they blend like real pigment (blue and yellow make green), using Kubelka-Munk spectral mixing. Pick any mixed color with an eyedropper to get HEX, RGB, HSL and CMYK codes, and save swatches. Quiet, neutral grey interface so only the paint carries colour, with a pigment tray; similar to a color mixer or paint mixing simulator." />
+    <meta name="claude:search" content="A realistic digital paint palette where you smear virtual acrylic paints with a brush or palette knife and they blend like real pigment (blue and yellow make green), using Kubelka-Munk spectral mixing. Thick paint shows brush-stroke relief with WebGL lighting, wet paint is glossy and dry paint turns matte. Pick any mixed color with an eyedropper to get HEX, RGB, HSL and CMYK codes, and save swatches. Quiet, neutral grey interface so only the paint carries colour, with a pigment tray; similar to a color mixer or paint mixing simulator." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@200;300;400;500&family=Noto+Sans+TC:wght@200;300;400;500&display=swap" />
@@ -85,6 +85,10 @@
             <span>濕度 <output id="wetOut">50</output></span>
             <input type="range" id="wet" min="0" max="100" value="50" />
           </label>
+          <label class="slider">
+            <span>厚度 <output id="bodyOut">45</output></span>
+            <input type="range" id="body" min="0" max="100" value="45" />
+          </label>
           <label class="check">
             <input type="checkbox" id="rinse" checked />
             <span>每一筆都洗筆（取消的話，筆上會留著混過的顏色）</span>
@@ -94,6 +98,19 @@
             <button data-mix="rgb" aria-pressed="false">RGB 混色</button>
           </div>
           <p class="note" id="mixNote">Kubelka-Munk 光譜混色：藍 + 黃 = 綠，跟真的顏料一樣。</p>
+        </section>
+
+        <section class="card">
+          <h2>乾燥 <small id="dryState">全部是乾的</small></h2>
+          <label class="slider">
+            <span>乾燥時間 <output id="dryOut">1 分鐘</output></span>
+            <input type="range" id="dry" min="0" max="5" step="1" value="2" />
+          </label>
+          <p class="note">濕的顏料會反光、會混色；乾了之後變霧面，新顏料會疊在上面，不會再混在一起。</p>
+          <div class="row">
+            <button class="btn ghost" id="dryNow">吹乾全部</button>
+          </div>
+          <p class="note" id="rendererNote"></p>
         </section>
 
         <section class="card">

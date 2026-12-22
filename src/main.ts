@@ -1,5 +1,6 @@
 import './style.css';
 import { PaintSurface, type Tool, type BrushSettings } from './surface';
+import { createRenderer } from './renderer';
 import { hexToLin, linToSrgb8Exact } from './pigment';
 import { PRESET_PIGMENTS, type Pigment } from './pigments';
 import { formatAll, linToRgb8, readableOn, rgbToHex, type Formats, type RGB8 } from './color';
@@ -13,7 +14,8 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const canvas = $<HTMLCanvasElement>('palette');
 const wrap = $<HTMLDivElement>('paletteWrap');
 const cursor = $<HTMLDivElement>('cursor');
-const surface = new PaintSurface(canvas, SURFACE_W, SURFACE_H);
+const surface = new PaintSurface(SURFACE_W, SURFACE_H);
+const renderer = createRenderer(canvas, surface);
 
 // ---------------------------------------------------------------------------
 // State
@@ -31,7 +33,7 @@ let current: Pigment = pigments[0];
 let picked: { rgb: RGB8; f: Formats } | null = null;
 let swatches: string[] = load<string[]>(STORE.swatches, []);
 
-const brush: BrushSettings = { size: 28, flow: 0.6, wetness: 0.5 };
+const brush: BrushSettings = { size: 28, flow: 0.6, wetness: 0.5, body: 0.45 };
 surface.loadBrush(hexToLin(current.hex));
 
 // ---------------------------------------------------------------------------
@@ -151,7 +153,7 @@ renderWells();
 // ---------------------------------------------------------------------------
 function bindSlider(id: string, apply: (v: number) => void) {
   const input = $<HTMLInputElement>(id);
-  const out = $<HTMLOutputElement>(id === 'wet' ? 'wetOut' : `${id}Out`);
+  const out = $<HTMLOutputElement>(`${id}Out`);
   const sync = () => { out.value = input.value; apply(+input.value); };
   input.addEventListener('input', sync);
   sync();
@@ -160,6 +162,43 @@ function bindSlider(id: string, apply: (v: number) => void) {
 const sizeInput = bindSlider('size', (v) => { brush.size = v; updateCursorSize(); });
 bindSlider('flow', (v) => { brush.flow = v / 100; });
 bindSlider('wet', (v) => { brush.wetness = v / 100; });
+bindSlider('body', (v) => { brush.body = v / 100; });
+
+// ---------------------------------------------------------------------------
+// Drying
+// ---------------------------------------------------------------------------
+const DRY_STEPS: { s: number; label: string }[] = [
+  { s: 15, label: '15 秒' },
+  { s: 30, label: '30 秒' },
+  { s: 60, label: '1 分鐘' },
+  { s: 120, label: '2 分鐘' },
+  { s: 300, label: '5 分鐘' },
+  { s: Infinity, label: '不會乾' },
+];
+const dryInput = $<HTMLInputElement>('dry');
+const dryOut = $<HTMLOutputElement>('dryOut');
+const dryState = $('dryState');
+const syncDry = () => {
+  const step = DRY_STEPS[+dryInput.value];
+  surface.dryTime = step.s;
+  dryOut.value = step.label;
+  surface.markDirty(0, 0, 0, 0); // force a redraw so gloss reflects the new setting
+};
+dryInput.addEventListener('input', syncDry);
+syncDry();
+$('dryNow').addEventListener('click', () => {
+  surface.dryAll();
+  toast('全部吹乾了，新顏料會疊在上面');
+});
+function updateDryState() {
+  if (surface.dryTime === Infinity) dryState.textContent = surface.lastWet > -1e8 ? '一直保持濕潤' : '全部是乾的';
+  else if (surface.isDrying()) {
+    const left = Math.ceil(surface.lastWet + surface.dryTime - surface.clock());
+    dryState.textContent = `最後一筆還要 ${left} 秒乾`;
+  } else dryState.textContent = '全部是乾的';
+}
+$('rendererNote').textContent =
+  renderer.kind === 'webgl2' ? '' : '你的瀏覽器不支援 WebGL2，目前用簡化的光影顯示，看不到反光。';
 const rinse = $<HTMLInputElement>('rinse');
 
 const mixButtons = document.querySelectorAll<HTMLButtonElement>('[data-mix]');
@@ -444,12 +483,14 @@ window.addEventListener('keydown', (e) => {
 // ---------------------------------------------------------------------------
 // Render loop — only redraws dirty pixels, so it's cheap when idle.
 // ---------------------------------------------------------------------------
-function frame() {
-  surface.render();
+let lastDryUi = 0;
+function frame(t: number) {
+  renderer.frame();
   if (drawing) updateBrushPreview();
+  if (t - lastDryUi > 250) { updateDryState(); lastDryUi = t; }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
 // Debug / testing hook (handy for automated checks; harmless in production).
-(window as unknown as { __smear: unknown }).__smear = { surface, selectPigment, pigments: () => pigments };
+(window as unknown as { __smear: unknown }).__smear = { surface, renderer, selectPigment, pigments: () => pigments };
