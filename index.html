@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="擬真塗抹調色盤：像真的顏料一樣抹開混色，吸取色號 HEX / RGB / HSL。" />
     <title>抹色盤 Smear Palette</title>
-    <meta name="claude:search" content="A realistic digital paint palette where you smear virtual acrylic paints with a brush or palette knife and they blend like real pigment (blue and yellow make green), using Kubelka-Munk spectral mixing. Thick paint shows brush-stroke relief with WebGL lighting, wet paint is glossy and dry paint turns matte. Pick any mixed color with an eyedropper to get HEX, RGB, HSL and CMYK codes, and save swatches. A recipe panel works backwards from any target colour to whole-number mixing ratios of the paints you own, with colour difference and step-by-step mixing instructions. Quiet, neutral grey interface so only the paint carries colour, with a pigment tray; similar to a color mixer or paint mixing simulator." />
+    <meta name="claude:search" content="A realistic digital paint palette where you smear virtual acrylic paints with a brush or palette knife and they blend like real pigment (blue and yellow make green), using Kubelka-Munk spectral mixing. Thick paint shows brush-stroke relief with WebGL lighting, wet paint is glossy and dry paint turns matte. Pick any mixed color with an eyedropper to get HEX, RGB, HSL and CMYK codes, and save swatches. A recipe panel works backwards from any target colour to whole-number mixing ratios of the paints you own, with colour difference and step-by-step mixing instructions. Print CMYK through Little CMS with the FOGRA39 ICC profile (or your printer's own .icc) plus a print preview, nearest colour names from CSS colours or your imported .ase/JSON/CSV libraries, and pigment calibration (masstone and tint test) for tinting strength. Quiet, neutral grey interface so only the paint carries colour, with a pigment tray; similar to a color mixer or paint mixing simulator." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@200;300;400;500&family=Noto+Sans+TC:wght@200;300;400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Serif+TC:wght@400;500&display=swap" />
@@ -96,6 +96,70 @@
             </div>
           </div>
         </section>
+
+        <section class="prefs" aria-labelledby="prefsTitle">
+          <div class="tray-head">
+            <h2 id="prefsTitle">印刷、色庫與校正</h2>
+            <span class="hint">設定都存在這個瀏覽器裡，不會上傳</span>
+          </div>
+          <div class="prefs-grid">
+            <div class="pref" aria-labelledby="printTitle">
+              <h3 class="pref-title" id="printTitle">印刷 CMYK</h3>
+              <p class="pref-status" id="printStatus">載入中</p>
+              <h4 class="sub">轉換方式</h4>
+              <div class="seg" role="group" aria-label="轉換方式">
+                <button type="button" data-intent="relative">相對色度</button>
+                <button type="button" data-intent="perceptual">感知</button>
+              </div>
+              <p class="note">相對色度：印得出來的顏色盡量準，印不出來的推到最接近的邊界，適合色票和品牌色。感知：整體一起壓縮，漸層比較自然，適合照片。</p>
+              <div class="row">
+                <label class="btn ghost file-btn">換成印刷廠的 .icc<input type="file" id="iccFile" accept=".icc,.icm" /></label>
+                <button type="button" class="btn ghost" id="iccReset" hidden>恢復 FOGRA39</button>
+              </div>
+              <p class="field-error" id="iccError" role="alert"></p>
+            </div>
+
+            <div class="pref" aria-labelledby="libTitle">
+              <h3 class="pref-title" id="libTitle">色庫</h3>
+              <p class="pref-status">取色時，從勾選的色庫找出最接近的顏色</p>
+              <ul class="libs" id="libs"></ul>
+              <div class="row">
+                <label class="btn ghost file-btn">匯入色庫<input type="file" id="libFile" accept=".ase,.json,.csv,.txt" /></label>
+              </div>
+              <p class="field-error" id="libError" role="alert"></p>
+              <p class="note">支援 Adobe 色票（.ase）、JSON、CSV。Pantone 色庫有版權，不會內建；如果你有授權的色票檔（例如從設計軟體匯出），可以自己匯入，比對結果一律標示「近似」。</p>
+            </div>
+
+            <div class="pref" aria-labelledby="calTitle">
+              <h3 class="pref-title" id="calTitle">顏料校正</h3>
+              <p class="pref-status" id="calStatus">還沒有校正過的顏料</p>
+              <label class="field">要校正的顏料
+                <select id="calPigment"></select>
+              </label>
+              <h4 class="sub">1・本色 <small>直接塗開的顏色</small></h4>
+              <div class="cal-row">
+                <label class="cal-chip" style="--c:#000"><input type="color" id="calMassColor" aria-label="選本色" /></label>
+                <input class="cal-hex" id="calMassHex" spellcheck="false" autocomplete="off" aria-label="本色 HEX" />
+              </div>
+              <div id="calTintBlock">
+              <h4 class="sub">2・加白測試 <small>量出著色力</small></h4>
+              <p class="cal-sentence">1 份顏料加
+                <input type="number" id="calWhite" min="1" max="50" step="1" value="10" aria-label="鈦白份數" /> 份鈦白，混出來是</p>
+              <div class="cal-row">
+                <label class="cal-chip" id="calTintChip" style="--c:#000"><input type="color" id="calTintColor" aria-label="選加白後的顏色" /></label>
+                <input class="cal-hex" id="calTintHex" spellcheck="false" autocomplete="off" aria-label="加白後的 HEX" />
+                <span class="cal-predict" id="calPredict"></span>
+              </div>
+              </div>
+              <p class="field-error" id="calError" role="alert"></p>
+              <div class="row">
+                <button type="button" class="btn" id="calSave">儲存校正</button>
+                <button type="button" class="btn ghost" id="calReset">清除這個顏料的校正</button>
+              </div>
+              <p class="note">色號可以用色差儀量，或在白紙上塗開、用白平衡校正過的照片取色。校正會用在配方反推和顏料盤上。</p>
+            </div>
+          </div>
+        </section>
       </section>
 
       <!-- Side panel -->
@@ -160,7 +224,15 @@
               <li><span>HSL</span><code data-k="hsl">—</code><button data-copy="hsl" aria-label="複製 HSL">複製</button></li>
               <li><span>CMYK</span><code data-k="cmyk">—</code><button data-copy="cmyk" aria-label="複製 CMYK">複製</button></li>
             </ul>
-            <p class="note">CMYK 是公式換算的參考值，實際印刷要用 ICC 色彩描述檔（Phase 4）。</p>
+            <div class="proof" id="proof" hidden>
+              <span class="proof-pair" aria-hidden="true"><i id="proofScreen"></i><i id="proofPrint"></i></span>
+              <p><b>印刷預覽</b> <span id="proofText"></span></p>
+            </div>
+            <p class="note" id="cmykNote">CMYK 是公式換算的參考值，色彩管理引擎載入中。</p>
+            <div class="matches" id="matches" hidden>
+              <h3 class="sub">最接近的色名 <small>近似</small></h3>
+              <ol id="matchList"></ol>
+            </div>
             <div class="row">
               <button class="btn" id="saveSwatch" disabled>存成色票</button>
               <button class="btn ghost" id="useAsPaint" disabled>拿來當顏料</button>

@@ -9,6 +9,7 @@ export interface Pigment {
   en: string;       // English pigment name
   hex: string;
   custom?: boolean;
+  strength?: number; // tinting strength from calibration (1 = default)
 }
 
 export const PRESET_PIGMENTS: Pigment[] = [

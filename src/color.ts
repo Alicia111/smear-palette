@@ -1,3 +1,4 @@
+import { cmykOf } from './print';
 /** Colour readout helpers (8-bit sRGB in, display strings out). */
 import { linToSrgb8Exact } from './pigment';
 
@@ -33,19 +34,8 @@ export function rgbToHsl([r, g, b]: RGB8): [number, number, number] {
   return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
 }
 
-/**
- * Naive RGB → CMYK (percent). Device-independent approximation only —
- * real print values need an ICC profile (planned for Phase 4).
- */
-export function rgbToCmyk([r, g, b]: RGB8): [number, number, number, number] {
-  const rr = r / 255, gg = g / 255, bb = b / 255;
-  const k = 1 - Math.max(rr, gg, bb);
-  if (k >= 1) return [0, 0, 0, 100];
-  const c = (1 - rr - k) / (1 - k);
-  const m = (1 - gg - k) / (1 - k);
-  const y = (1 - bb - k) / (1 - k);
-  return [c, m, y, k].map((v) => Math.round(v * 100)) as [number, number, number, number];
-}
+/** CMYK (percent): through the active ICC profile once it's loaded, else the naive formula. */
+export const rgbToCmyk = (rgb: RGB8) => cmykOf(rgb).cmyk;
 
 export interface Formats {
   hex: string;

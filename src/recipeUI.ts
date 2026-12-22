@@ -4,6 +4,7 @@
  */
 import { describeDeltaE, mixingSteps, solveRecipes, type Recipe } from './recipe';
 import { formatAll, hexToRgb, linToRgb8, rgbToCmyk, rgbToHex } from './color';
+import { printStatus } from './print';
 import type { Pigment } from './pigments';
 
 interface Deps {
@@ -81,7 +82,7 @@ export function initRecipe(deps: Deps) {
     ratioEl.innerHTML =
       `<div class="ratio-group"><h3 class="sub">RGB</h3>` +
       ['R', 'G', 'B'].map((l, i) => row(l, (rgb[i] / 255) * 100, String(rgb[i]))).join('') +
-      `</div><div class="ratio-group"><h3 class="sub">CMYK <small>參考值</small></h3>` +
+      `</div><div class="ratio-group"><h3 class="sub">CMYK <small>${printStatus().state === 'ready' ? esc(printStatus().profileName) : '參考值'}</small></h3>` +
       ['C', 'M', 'Y', 'K'].map((l, i) => row(l, cmyk[i], `${cmyk[i]}%`)).join('') +
       `</div>`;
   }
@@ -205,5 +206,6 @@ export function initRecipe(deps: Deps) {
     },
     /** Call when pigments are added or removed from the tray. */
     refreshPigments: () => { renderOwned(); schedule(); },
+    refreshPrint: () => renderRatio(),
   };
 }

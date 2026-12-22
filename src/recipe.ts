@@ -106,8 +106,9 @@ export function solveRecipes(targetHex: string, pigments: Pigment[], maxPigments
   // mixPaint additionally weights by luminance (spectral.js's choice, which keeps
   // on-screen smears pleasant) — but that would make dark paints look weak, and a
   // recipe would then ask for far too much black or phthalo.
-  const asVolume = (pp: PreparedPigment): PreparedPigment => ({ ...pp, lum: 1 });
-  const prepared = pigments.map((p) => asVolume(preparePigment(hexToLin(p.hex))));
+  // A calibrated tinting strength scales that volume (strong paints need less).
+  const asVolume = (pp: PreparedPigment, strength = 1): PreparedPigment => ({ ...pp, lum: strength });
+  const prepared = pigments.map((p) => asVolume(preparePigment(hexToLin(p.hex)), p.strength));
   const xyz = new Float64Array(3);
 
   // Target goes through the same spectral path, so a single pigment matches itself exactly.

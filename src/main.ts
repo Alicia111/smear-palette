@@ -2,6 +2,8 @@ import './style.css';
 import { PaintSurface, type Tool, type BrushSettings } from './surface';
 import { createRenderer } from './renderer';
 import { initRecipe } from './recipeUI';
+import { initPrefs } from './prefsUI';
+import { applyCalibration } from './calibration';
 import { hexToLin, linToSrgb8Exact } from './pigment';
 import { PRESET_PIGMENTS, type Pigment } from './pigments';
 import { formatAll, linToRgb8, readableOn, rgbToHex, type Formats, type RGB8 } from './color';
@@ -36,9 +38,10 @@ let swatches: string[] = load<string[]>(STORE.swatches, []);
 
 // Recipe panel (created further down, once its helpers exist).
 let recipeUI: ReturnType<typeof initRecipe> | null = null;
+let prefsUI: ReturnType<typeof initPrefs> | null = null;
 
 const brush: BrushSettings = { size: 28, flow: 0.6, wetness: 0.5, body: 0.45 };
-surface.loadBrush(hexToLin(current.hex));
+surface.loadBrush(hexToLin(applyCalibration(current).hex));
 
 // ---------------------------------------------------------------------------
 // Toast
@@ -90,13 +93,14 @@ const wellsEl = $('wells');
 
 function renderWells() {
   wellsEl.innerHTML = '';
-  for (const p of pigments) {
+  for (const raw of pigments) {
+    const p = applyCalibration(raw); // show measured colours when calibrated
     const b = document.createElement('button');
     b.className = 'well';
     b.setAttribute('aria-pressed', String(p.id === current.id));
     b.title = `${p.name} ${p.en} ${p.hex}`;
     b.innerHTML = `<span class="blob" style="--c:${p.hex}"></span><span class="wname">${p.name}</span>`;
-    b.addEventListener('click', () => selectPigment(p));
+    b.addEventListener('click', () => selectPigment(raw));
     if (p.custom) {
       const x = document.createElement('span');
       x.className = 'well-x';
@@ -131,6 +135,7 @@ function renderWells() {
   });
   wellsEl.appendChild(add);
   recipeUI?.refreshPigments(); // the recipe panel lists the same paints
+  prefsUI?.refreshPigments();
 }
 
 function addCustomPigment(hex: string, name?: string) {
@@ -143,7 +148,7 @@ function addCustomPigment(hex: string, name?: string) {
 
 function selectPigment(p: Pigment) {
   current = p;
-  surface.loadBrush(hexToLin(p.hex));
+  surface.loadBrush(hexToLin(applyCalibration(p).hex));
   if (tool !== 'brush') setTool('brush');
   wellsEl.querySelectorAll('.well').forEach((el, i) => {
     el.setAttribute('aria-pressed', String(pigments[i]?.id === p.id));
@@ -248,6 +253,7 @@ function showColor(rgb: RGB8 | null, locked: boolean) {
     pickedHexBig.textContent = locked ? '這裡沒有顏料' : '—';
     pickedHexBig.style.color = '';
     if (!picked) codeEls.forEach((el) => (el.textContent = '—'));
+    prefsUI?.showPick(locked ? null : picked?.rgb ?? null);
     return;
   }
   const f = formatAll(rgb);
@@ -255,6 +261,7 @@ function showColor(rgb: RGB8 | null, locked: boolean) {
   pickedHexBig.textContent = f.hex;
   pickedHexBig.style.color = readableOn(rgb);
   codeEls.forEach((el) => (el.textContent = f[el.dataset.k as keyof Formats]));
+  prefsUI?.showPick(rgb);
   if (locked) {
     picked = { rgb, f };
     saveBtn.disabled = false;
@@ -298,11 +305,29 @@ useBtn.addEventListener('click', () => {
 // Recipe panel
 // ---------------------------------------------------------------------------
 recipeUI = initRecipe({
-  pigments: () => pigments,
+  pigments: () => pigments.map(applyCalibration),
   // A recipe's predicted mix goes on the brush without being added to the tray.
   loadColor: (hex, name) => {
     selectPigment({ id: 'recipe-mix', name, en: 'Recipe mix', hex });
     toast(`筆上是配方混出來的顏色 ${hex}`);
+  },
+});
+
+// ---------------------------------------------------------------------------
+// Print, colour libraries, calibration (Phase 4)
+// ---------------------------------------------------------------------------
+prefsUI = initPrefs({
+  pigments: () => pigments,
+  toast,
+  onCalibrationChange: () => {
+    renderWells();
+    surface.loadBrush(hexToLin(applyCalibration(current).hex));
+    updateBrushPreview();
+  },
+  // CMYK numbers change when the ICC engine finishes loading or the profile changes.
+  onPrintChange: () => {
+    if (picked) { picked = { rgb: picked.rgb, f: formatAll(picked.rgb) }; showColor(picked.rgb, true); }
+    recipeUI?.refreshPrint();
   },
 });
 
@@ -434,7 +459,7 @@ canvas.addEventListener('pointerdown', (e) => {
   carry = 0;
   surface.beginStroke();
 
-  if (t === 'brush' && rinse.checked) surface.loadBrush(hexToLin(current.hex));
+  if (t === 'brush' && rinse.checked) surface.loadBrush(hexToLin(applyCalibration(current).hex));
   if (t === 'smudge') surface.primeFromSurface(x, y, brush.size * 0.6);
 
   strokeTo(x, y, pressureOf(e));

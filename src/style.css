@@ -349,11 +349,62 @@ small { font-weight: 400; color: var(--muted); }
 .toast.show { opacity: 1; }
 
 /* ---------- Responsive ---------- */
+
+/* ---------- Print preview + nearest names in the pick card (Phase 4) ---------- */
+.proof { display: flex; gap: var(--space-3); align-items: center; margin-top: var(--space-3); }
+.proof[hidden], .matches[hidden] { display: none; }
+.proof-pair { flex: none; display: grid; grid-template-columns: 1fr 1fr; width: 56px; height: 28px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12) inset; }
+.proof-pair i { display: block; }
+.proof p { margin: 0; font-size: var(--text-xs); color: var(--muted); line-height: 1.6; font-variant-numeric: tabular-nums; }
+.proof b { font-weight: 400; color: var(--fg); margin-right: var(--space-1); }
+.matches .sub { margin-top: var(--space-3); }
+.matches ol { list-style: none; margin: 0; padding: 0; }
+.matches li { display: grid; grid-template-columns: 14px minmax(0, 1fr); column-gap: var(--space-2); align-items: center; padding: var(--space-1) 0; }
+.m-name { font-size: var(--text-sm); overflow-wrap: anywhere; }
+.m-meta { grid-column: 2; font-size: var(--text-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- Print, libraries, calibration (Phase 4) ---------- */
+.prefs { border-top: 1px solid var(--line); padding-top: var(--space-3); }
+.prefs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+.pref { border-top: 1px solid var(--fg); padding-top: var(--space-3); }
+.pref-title { margin: 0; font-size: var(--text-sm); font-weight: 400; letter-spacing: .14em; }
+.pref-status { margin: var(--space-1) 0 0; font-size: var(--text-xs); color: var(--muted); line-height: 1.8; word-break: keep-all; overflow-wrap: anywhere; }
+.pref .seg { margin-top: var(--space-1); }
+.pref .field { margin-top: var(--space-4); }
+.file-btn { position: relative; overflow: hidden; cursor: pointer; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.file-btn:focus-within { outline: 2px solid var(--fg); outline-offset: 2px; }
+.libs { list-style: none; margin: var(--space-3) 0 0; padding: 0; }
+.libs li { display: flex; align-items: center; gap: var(--space-2); border-bottom: 1px solid var(--line); }
+.libs li .own { flex: 1; min-width: 0; }
+.libs small { font-size: var(--text-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
+.link { border: 0; background: none; padding: var(--space-2) 0; font-size: var(--text-xs); color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link:hover { color: var(--fg); }
+.pref select {
+  font: inherit; font-size: var(--text-sm); color: var(--fg); letter-spacing: 0;
+  background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: var(--space-2) 0;
+}
+.pref select:focus { outline: none; border-color: var(--fg); }
+.cal-row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.cal-chip { position: relative; flex: none; width: 36px; height: 36px; background: var(--c); box-shadow: 0 0 0 1px rgba(0, 0, 0, .12) inset; cursor: pointer; }
+.cal-chip input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.cal-chip:focus-within { outline: 2px solid var(--fg); outline-offset: 2px; }
+.cal-hex, .cal-sentence input {
+  font-family: var(--font-mono); font-size: var(--text-sm); color: var(--fg); background: transparent;
+  border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: var(--space-1) 0;
+}
+.cal-hex { width: 8ch; text-transform: uppercase; }
+.cal-hex:focus, .cal-sentence input:focus { outline: none; border-color: var(--fg); }
+.cal-sentence { margin: 0 0 var(--space-2); font-size: var(--text-sm); line-height: 2; word-break: keep-all; }
+.cal-sentence input { width: 4ch; text-align: center; }
+.cal-predict { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
+
 @media (max-width: 1080px) {
   .layout { grid-template-columns: 64px minmax(0, 1fr); }
   .panel { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); column-gap: var(--space-5); }
 }
 @media (max-width: 900px) {
+  .prefs-grid { grid-template-columns: 1fr; }
   .recipe-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 }
 @media (max-width: 640px) {

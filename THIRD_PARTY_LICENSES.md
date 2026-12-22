@@ -26,3 +26,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.```
+
+## lcms-wasm and Little CMS
+
+ICC colour conversion uses [lcms-wasm](https://github.com/mattdesl/lcms-wasm) (MIT, © Matt DesLauriers), a WebAssembly build of [Little CMS](https://github.com/mm2/Little-CMS) (MIT, © Marti Maria Saguer). Both are MIT licensed; see `node_modules/lcms-wasm/LICENSE.md` and the Little CMS repository for the full texts.
+
+## FOGRA39L coated ICC profile
+
+`public/icc/FOGRA39L_coated.icc` comes from the [colord](https://github.com/hughsie/colord) project (`data/profiles/`), © 2012 Richard Hughes, released under **CC0-1.0**. It is built from the FOGRA39 characterization data.
+
+## CSS named colours
+
+The built-in colour library is the list of named colours from the W3C CSS Color Module Level 4 specification.

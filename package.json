@@ -14,5 +14,8 @@
     "vite": "^8.4.4"
   },
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "lcms-wasm": "^1.0.5"
+  }
 }
