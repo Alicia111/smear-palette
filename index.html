@@ -5,13 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="擬真塗抹調色盤：像真的顏料一樣抹開混色，吸取色號 HEX / RGB / HSL。" />
     <title>抹色盤 Smear Palette</title>
-    <meta name="claude:search" content="A realistic digital paint palette where you smear virtual acrylic paints with a brush or palette knife and they blend like real pigment (blue and yellow make green), using Kubelka-Munk spectral mixing. Pick any mixed color with an eyedropper to get HEX, RGB, HSL and CMYK codes, and save swatches. Warm ceramic-palette look with a pigment tray; similar to a color mixer or paint mixing simulator." />
+    <meta name="claude:search" content="A realistic digital paint palette where you smear virtual acrylic paints with a brush or palette knife and they blend like real pigment (blue and yellow make green), using Kubelka-Munk spectral mixing. Pick any mixed color with an eyedropper to get HEX, RGB, HSL and CMYK codes, and save swatches. Quiet, neutral grey interface so only the paint carries colour, with a pigment tray; similar to a color mixer or paint mixing simulator." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@200;300;400;500&family=Noto+Sans+TC:wght@200;300;400;500&display=swap" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='11' cy='12' r='7' fill='%23F7E21B'/><circle cx='21' cy='12' r='7' fill='%2323297A' fill-opacity='.85'/><circle cx='16' cy='21' r='7' fill='%23D42A20' fill-opacity='.8'/></svg>" />
   </head>
   <body>
     <header class="topbar">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true"></span>
         <h1>抹色盤 <small>Smear Palette</small></h1>
       </div>
       <p class="tagline">像真的顏料一樣抹開、混色，再把色號帶走。</p>
@@ -106,7 +108,7 @@
             </ul>
             <p class="note">CMYK 是公式換算的參考值，實際印刷要用 ICC 色彩描述檔（Phase 4）。</p>
             <div class="row">
-              <button class="btn" id="saveSwatch" disabled>＋ 存成色票</button>
+              <button class="btn" id="saveSwatch" disabled>存成色票</button>
               <button class="btn ghost" id="useAsPaint" disabled>拿來當顏料</button>
             </div>
           </div>

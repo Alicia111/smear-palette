@@ -82,7 +82,8 @@ export class PaintSurface {
     this.mix = mode === 'paint' ? mixPaint : mixRGB;
   }
 
-  /** Slightly warm, slightly uneven white — like a ceramic palette. */
+  /** Neutral, slightly uneven white — like a ceramic palette, but with no colour cast
+   *  so the paint you mix isn't tinted by the background (see DESIGN.md). */
   private buildBackground() {
     const { w, h, bg, grain } = this;
     for (let y = 0; y < h; y++) {
@@ -93,9 +94,9 @@ export class PaintSurface {
         n -= Math.floor(n);
         grain[i] = n;
         const v = 243 + (n - 0.5) * 4;
-        bg[i * 3] = v + 1;
+        bg[i * 3] = v;
         bg[i * 3 + 1] = v;
-        bg[i * 3 + 2] = v - 3;
+        bg[i * 3 + 2] = v;
       }
     }
   }

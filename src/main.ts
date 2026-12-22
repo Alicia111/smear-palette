@@ -104,6 +104,14 @@ function renderWells() {
         renderWells();
       });
       b.appendChild(x);
+      // Keyboard: Delete / Backspace on a focused custom well removes it.
+      b.addEventListener('keydown', (e) => {
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+          e.preventDefault();
+          x.click();
+        }
+      });
+      b.setAttribute('aria-keyshortcuts', 'Delete');
     }
     wellsEl.appendChild(b);
   }
@@ -259,7 +267,7 @@ function renderSwatches() {
     const b = document.createElement('button');
     b.className = 'swatch';
     b.style.setProperty('--c', hex);
-    b.title = `${hex}（點一下查看，右上角 × 刪除）`;
+    b.title = `${hex}（點一下查看；按右上角 × 或 Delete 刪除）`;
     b.innerHTML = `<span>${hex}</span><i aria-label="刪除">×</i>`;
     b.addEventListener('click', (e) => {
       if ((e.target as HTMLElement).tagName === 'I') {
@@ -271,6 +279,16 @@ function renderSwatches() {
       const n = parseInt(hex.slice(1), 16);
       showColor([(n >> 16) & 255, (n >> 8) & 255, n & 255], true);
     });
+    // Keyboard: Delete / Backspace on a focused swatch removes it.
+    b.addEventListener('keydown', (e) => {
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        swatches = swatches.filter((h) => h !== hex);
+        save(STORE.swatches, swatches);
+        renderSwatches();
+      }
+    });
+    b.setAttribute('aria-keyshortcuts', 'Delete');
     swatchesEl.appendChild(b);
   }
 }
