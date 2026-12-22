@@ -1,6 +1,7 @@
 import './style.css';
 import { PaintSurface, type Tool, type BrushSettings } from './surface';
 import { createRenderer } from './renderer';
+import { initRecipe } from './recipeUI';
 import { hexToLin, linToSrgb8Exact } from './pigment';
 import { PRESET_PIGMENTS, type Pigment } from './pigments';
 import { formatAll, linToRgb8, readableOn, rgbToHex, type Formats, type RGB8 } from './color';
@@ -32,6 +33,9 @@ let pigments: Pigment[] = [...PRESET_PIGMENTS, ...load<Pigment[]>(STORE.pigments
 let current: Pigment = pigments[0];
 let picked: { rgb: RGB8; f: Formats } | null = null;
 let swatches: string[] = load<string[]>(STORE.swatches, []);
+
+// Recipe panel (created further down, once its helpers exist).
+let recipeUI: ReturnType<typeof initRecipe> | null = null;
 
 const brush: BrushSettings = { size: 28, flow: 0.6, wetness: 0.5, body: 0.45 };
 surface.loadBrush(hexToLin(current.hex));
@@ -126,6 +130,7 @@ function renderWells() {
     addCustomPigment((e.target as HTMLInputElement).value.toUpperCase());
   });
   wellsEl.appendChild(add);
+  recipeUI?.refreshPigments(); // the recipe panel lists the same paints
 }
 
 function addCustomPigment(hex: string, name?: string) {
@@ -235,6 +240,7 @@ const pickState = $('pickState');
 const codeEls = document.querySelectorAll<HTMLElement>('#codes code');
 const saveBtn = $<HTMLButtonElement>('saveSwatch');
 const useBtn = $<HTMLButtonElement>('useAsPaint');
+const toRecipeBtn = $<HTMLButtonElement>('toRecipe');
 
 function showColor(rgb: RGB8 | null, locked: boolean) {
   if (!rgb) {
@@ -253,6 +259,7 @@ function showColor(rgb: RGB8 | null, locked: boolean) {
     picked = { rgb, f };
     saveBtn.disabled = false;
     useBtn.disabled = false;
+    toRecipeBtn.disabled = false;
     pickState.textContent = '已取色';
   }
 }
@@ -285,6 +292,24 @@ saveBtn.addEventListener('click', () => {
 
 useBtn.addEventListener('click', () => {
   if (picked) addCustomPigment(picked.f.hex);
+});
+
+// ---------------------------------------------------------------------------
+// Recipe panel
+// ---------------------------------------------------------------------------
+recipeUI = initRecipe({
+  pigments: () => pigments,
+  // A recipe's predicted mix goes on the brush without being added to the tray.
+  loadColor: (hex, name) => {
+    selectPigment({ id: 'recipe-mix', name, en: 'Recipe mix', hex });
+    toast(`筆上是配方混出來的顏色 ${hex}`);
+  },
+});
+
+toRecipeBtn.addEventListener('click', () => {
+  if (!picked) return;
+  recipeUI?.setTarget(picked.f.hex);
+  document.querySelector('.recipe')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
 // ---------------------------------------------------------------------------

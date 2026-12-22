@@ -153,3 +153,48 @@ export function hexToLin(hex: string): [number, number, number] {
   const n = parseInt(full.slice(0, 6), 16);
   return [SRGB_TO_LIN[(n >> 16) & 255], SRGB_TO_LIN[(n >> 8) & 255], SRGB_TO_LIN[n & 255]];
 }
+
+// ---------------------------------------------------------------------------
+// Multi-pigment helpers (used by the recipe solver)
+// ---------------------------------------------------------------------------
+
+/** A pigment prepared for fast repeated mixing. */
+export interface PreparedPigment {
+  ks: Float64Array; // K/S curve
+  lum: number;      // luminance, part of the concentration weighting
+}
+
+export function preparePigment(lin: [number, number, number]): PreparedPigment {
+  const ks = new Float64Array(N);
+  linToKS(lin[0], lin[1], lin[2], ks);
+  return { ks, lum: luminance(lin[0], lin[1], lin[2]) };
+}
+
+/**
+ * Mix any number of prepared pigments by parts (same weighting as mixPaint)
+ * and return CIE XYZ (D65, white Y ≈ 1) in `out`. Unclamped, so colour
+ * differences stay meaningful even outside sRGB.
+ */
+export function mixToXYZ(pigs: PreparedPigment[], parts: ArrayLike<number>, out: Float64Array): void {
+  let total = 0;
+  for (let k = 0; k < pigs.length; k++) total += parts[k] * pigs[k].lum;
+  const inv = total > 0 ? 1 / total : 0;
+  let X = 0, Y = 0, Z = 0;
+  for (let i = 0; i < N; i++) {
+    let ks = 0;
+    for (let k = 0; k < pigs.length; k++) ks += pigs[k].ks[i] * parts[k] * pigs[k].lum;
+    ks *= inv;
+    const R = 1 + ks - Math.sqrt(ks * ks + 2 * ks);
+    X += CX[i] * R; Y += CY[i] * R; Z += CZ[i] * R;
+  }
+  out[0] = X; out[1] = Y; out[2] = Z;
+}
+
+export function xyzToLin(xyz: ArrayLike<number>): [number, number, number] {
+  const [X, Y, Z] = [xyz[0], xyz[1], xyz[2]];
+  return [
+    clamp01(3.2409699419045226 * X - 1.537383177570094 * Y - 0.4986107602930034 * Z),
+    clamp01(-0.9692436362808796 * X + 1.8759675015077202 * Y + 0.04155505740717559 * Z),
+    clamp01(0.05563007969699366 * X - 0.20397695888897652 * Y + 1.0569715142428786 * Z),
+  ];
+}

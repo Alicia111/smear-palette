@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="擬真塗抹調色盤：像真的顏料一樣抹開混色，吸取色號 HEX / RGB / HSL。" />
     <title>抹色盤 Smear Palette</title>
-    <meta name="claude:search" content="A realistic digital paint palette where you smear virtual acrylic paints with a brush or palette knife and they blend like real pigment (blue and yellow make green), using Kubelka-Munk spectral mixing. Thick paint shows brush-stroke relief with WebGL lighting, wet paint is glossy and dry paint turns matte. Pick any mixed color with an eyedropper to get HEX, RGB, HSL and CMYK codes, and save swatches. Quiet, neutral grey interface so only the paint carries colour, with a pigment tray; similar to a color mixer or paint mixing simulator." />
+    <meta name="claude:search" content="A realistic digital paint palette where you smear virtual acrylic paints with a brush or palette knife and they blend like real pigment (blue and yellow make green), using Kubelka-Munk spectral mixing. Thick paint shows brush-stroke relief with WebGL lighting, wet paint is glossy and dry paint turns matte. Pick any mixed color with an eyedropper to get HEX, RGB, HSL and CMYK codes, and save swatches. A recipe panel works backwards from any target colour to whole-number mixing ratios of the paints you own, with colour difference and step-by-step mixing instructions. Quiet, neutral grey interface so only the paint carries colour, with a pigment tray; similar to a color mixer or paint mixing simulator." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@200;300;400;500&family=Noto+Sans+TC:wght@200;300;400;500&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@200;300;400;500&family=Noto+Sans+TC:wght@200;300;400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Serif+TC:wght@400;500&display=swap" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='11' cy='12' r='7' fill='%23F7E21B'/><circle cx='21' cy='12' r='7' fill='%2323297A' fill-opacity='.85'/><circle cx='16' cy='21' r='7' fill='%23D42A20' fill-opacity='.8'/></svg>" />
   </head>
   <body>
@@ -59,6 +59,43 @@
           </div>
           <div class="wells" id="wells"></div>
         </div>
+
+        <section class="recipe" aria-labelledby="recipeTitle">
+          <div class="tray-head">
+            <h2 id="recipeTitle">配方反推</h2>
+            <span class="hint">選一個目標色，用你手上有的顏料算出比例</span>
+          </div>
+          <div class="recipe-grid">
+            <div class="recipe-side">
+              <div class="target">
+                <label class="target-swatch" id="targetSwatch" title="點一下選顏色">
+                  <input type="color" id="targetColor" value="#8a9a5b" aria-label="用色盤選目標色" />
+                </label>
+                <label class="field">
+                  <span>目標色</span>
+                  <input id="targetHex" value="#8A9A5B" maxlength="7" spellcheck="false" autocomplete="off" aria-describedby="targetError" />
+                </label>
+              </div>
+              <p class="field-error" id="targetError" role="alert"></p>
+              <div class="ratio" id="targetRatio"></div>
+
+              <h3 class="sub">最多用幾種顏料</h3>
+              <div class="seg seg-3" role="radiogroup" aria-label="最多用幾種顏料">
+                <button data-max="2" aria-pressed="false">2 種</button>
+                <button data-max="3" aria-pressed="true">3 種</button>
+                <button data-max="4" aria-pressed="false">4 種</button>
+              </div>
+
+              <h3 class="sub">我手上有的顏料 <small id="ownedCount"></small></h3>
+              <div class="owned" id="owned"></div>
+            </div>
+
+            <div class="recipe-main">
+              <ol class="recipes" id="recipes" aria-live="polite"></ol>
+              <article class="howto" id="howto"></article>
+            </div>
+          </div>
+        </section>
       </section>
 
       <!-- Side panel -->
@@ -127,6 +164,7 @@
             <div class="row">
               <button class="btn" id="saveSwatch" disabled>存成色票</button>
               <button class="btn ghost" id="useAsPaint" disabled>拿來當顏料</button>
+              <button class="btn ghost" id="toRecipe" disabled>反推配方</button>
             </div>
           </div>
         </section>
